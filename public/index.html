@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Ledger | Modern Banking Portal</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Background Decoration Grid -->
+    <div class="bg-decor-1"></div>
+    <div class="bg-decor-2"></div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-building-columns brand-icon"></i>
+            <span>Backend <span class="accent-text">Ledger</span></span>
+        </div>
+        <div class="nav-right" id="nav-right">
+            <!-- Dynamic content from JS -->
+            <button id="btn-login-toggle" class="btn btn-secondary">Login</button>
+            <button id="btn-register-toggle" class="btn btn-primary">Register</button>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- WELCOME HERO (Logged Out) -->
+        <section id="hero-section" class="hero-section">
+            <h1 class="hero-title">Secure Double-Entry <br><span class="gradient-text">Banking Ledger</span></h1>
+            <p class="hero-subtitle">Experience atomic transaction rollbacks, absolute ledger immutability, and state-of-the-art secure bookkeeping in real-time.</p>
+            <div class="hero-buttons">
+                <button onclick="showAuthView('register')" class="btn btn-primary btn-large">Get Started</button>
+                <a href="#features" class="btn btn-secondary btn-large">Explore Architecture</a>
+            </div>
+        </section>
+
+        <!-- AUTHENTICATION PANELS (Hidden by default) -->
+        <section id="auth-section" class="auth-section hidden">
+            <!-- Login Box -->
+            <div id="login-card" class="auth-card glass-card hidden">
+                <div class="card-header">
+                    <h2>Welcome Back</h2>
+                    <p>Enter details to access your secure portal</p>
+                </div>
+                <form id="form-login">
+                    <div class="form-group">
+                        <label for="login-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                        <input type="email" id="login-email" required placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••" minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Sign In <i class="fa-solid fa-arrow-right"></i></button>
+                </form>
+                <div class="card-footer">
+                    <span>Don't have an account? <a href="#" onclick="showAuthView('register')">Register here</a></span>
+                </div>
+            </div>
+
+            <!-- Register Box -->
+            <div id="register-card" class="auth-card glass-card hidden">
+                <div class="card-header">
+                    <h2>Create Account</h2>
+                    <p>Register to begin secure ledger operations</p>
+                </div>
+                <form id="form-register">
+                    <div class="form-group">
+                        <label for="register-name"><i class="fa-solid fa-user"></i> Full Name</label>
+                        <input type="text" id="register-name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                        <input type="email" id="register-email" required placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="register-password" required placeholder="••••••••" minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Register Account <i class="fa-solid fa-user-plus"></i></button>
+                </form>
+                <div class="card-footer">
+                    <span>Already registered? <a href="#" onclick="showAuthView('login')">Sign in here</a></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD WORKSPACE (Hidden for logged out) -->
+        <section id="dashboard-section" class="dashboard-section hidden">
+            <!-- Header bar -->
+            <div class="dashboard-header">
+                <div>
+                    <h1 class="welcome-text">Greetings, <span id="user-display-name" class="gradient-text">User</span></h1>
+                    <p class="dashboard-desc">Manage your financial nodes and execute real-time transfers.</p>
+                </div>
+                <button id="btn-create-account-trigger" class="btn btn-accent"><i class="fa-solid fa-plus"></i> Open New Account</button>
+            </div>
+
+            <div class="dashboard-grid">
+                
+                <!-- LEFT COLUMN: Account lists -->
+                <div class="grid-left-col">
+                    <div class="section-title">
+                        <h3><i class="fa-solid fa-wallet"></i> Your Account Nodes</h3>
+                    </div>
+                    <div id="accounts-container" class="accounts-container">
+                        <!-- Dynamic list of accounts from JS -->
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Operations -->
+                <div class="grid-right-col">
+                    
+                    <!-- Form: Create Account Node (Modal style / expandable) -->
+                    <div id="create-account-box" class="glass-card panel-card hidden">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-circle-plus"></i> Open Account Node</h3>
+                            <button onclick="togglePanel('create-account-box', false)" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <form id="form-create-account">
+                            <div class="form-group">
+                                <label for="account-currency">Currency Node</label>
+                                <select id="account-currency">
+                                    <option value="INR">INR (Indian Rupee - ₹)</option>
+                                    <option value="USD">USD (US Dollar - $)</option>
+                                    <option value="EUR">EUR (Euro - €)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="account-initial-balance">Initial Deposit Balance</label>
+                                <input type="number" id="account-initial-balance" min="0" value="0" placeholder="0.00">
+                                <span class="input-hint">Will transfer from System Vault to establish initial node balance.</span>
+                            </div>
+                            <button type="submit" class="btn btn-accent btn-full">Create Account Node</button>
+                        </form>
+                    </div>
+
+                    <!-- Action: Deposit Panel -->
+                    <div class="glass-card panel-card">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-arrow-down-to-bracket text-success"></i> Fund Deposit Node</h3>
+                        </div>
+                        <form id="form-deposit">
+                            <div class="form-group">
+                                <label for="deposit-account">Destination Account Node</label>
+                                <select id="deposit-account" required>
+                                    <option value="" disabled selected>Select active account node...</option>
+                                    <!-- Dynamic list of accounts from JS -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="deposit-amount">Deposit Amount</label>
+                                <div class="input-with-icon">
+                                    <span class="currency-prefix">₹</span>
+                                    <input type="number" id="deposit-amount" min="1" step="any" required placeholder="0.00">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Deposit Funds</button>
+                        </form>
+                    </div>
+
+                    <!-- Action: Transfer Panel -->
+                    <div class="glass-card panel-card">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-paper-plane text-accent"></i> Node-to-Node Transfer</h3>
+                        </div>
+                        <form id="form-transfer">
+                            <div class="form-group">
+                                <label for="transfer-from">Source Account Node</label>
+                                <select id="transfer-from" required>
+                                    <option value="" disabled selected>Select source account...</option>
+                                    <!-- Dynamic list of accounts from JS -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="transfer-to">Destination Account Node ID</label>
+                                <input type="text" id="transfer-to" required placeholder="64d3a2fb...">
+                            </div>
+                            <div class="form-group">
+                                <label for="transfer-amount">Transfer Amount</label>
+                                <div class="input-with-icon">
+                                    <span class="currency-prefix">₹</span>
+                                    <input type="number" id="transfer-amount" min="0.01" step="any" required placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="transfer-idempotency">Transaction Idempotency Key</label>
+                                <div class="input-group-btn">
+                                    <input type="text" id="transfer-idempotency" required readonly placeholder="Click generate or edit...">
+                                    <button type="button" id="btn-generate-idempotency" class="btn btn-secondary"><i class="fa-solid fa-rotate"></i></button>
+                                </div>
+                                <span class="input-hint">Ensures atomic single-execution safety. Will auto-regenerate.</span>
+                            </div>
+                            <button type="submit" class="btn btn-accent btn-full">Execute Transfer <i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FEATURES / DETAILS -->
+        <section id="features" class="features-section">
+            <div class="section-title-center">
+                <h2>Architectural Foundations</h2>
+                <p>Designed around core reliability patterns to prevent data drift and system corruption.</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card glass-card">
+                    <div class="feat-icon"><i class="fa-solid fa-lock"></i></div>
+                    <h3>Immutable Ledger</h3>
+                    <p>Ledger entries are strictly immutable. Write-once, read-many double-entry ledger database guarantees full audit traces.</p>
+                </div>
+                <div class="feature-card glass-card">
+                    <div class="feat-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <h3>Atomic Rollbacks</h3>
+                    <p>Transactions run inside database sessions. If a debit or credit entry fails midway, the entire transfer rolls back instantly.</p>
+                </div>
+                <div class="feature-card glass-card">
+                    <div class="feat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>Idempotency Safety</h3>
+                    <p>Guaranteed single-execution. Retrying requests with the same idempotency key retrieves cached transactions without double-charging.</p>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>&copy; 2026 Backend Ledger System. Outfitted with Node.js, Mongoose and Vanilla HTML/CSS/JS.</p>
+        <p class="footer-links">
+            <i class="fa-brands fa-node-js"></i> Node
+            <i class="fa-solid fa-database"></i> MongoDB
+            <i class="fa-solid fa-envelope"></i> SMTP Mailer
+        </p>
+    </footer>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
